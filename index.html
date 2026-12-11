@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Plan Ćwiczeń – Krystian</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-done: #132a24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-b: #a78bfa;
+      --green: #10b981;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 10px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; }
+    .day-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .progress-wrap {
+      background: #0b1120;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .container { padding: 14px 16px; max-width: 640px; margin: 0 auto; }
+    .info-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .star-toggle {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .star-toggle.active {
+      border-color: #f59e0b;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 18px 0 8px;
+      font-weight: 700;
+    }
+    .section-title.part-b { color: var(--accent-b); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .card.completed {
+      background: var(--card-done);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .num-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .part-b-badge { color: var(--accent-b); }
+    .ex-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; line-height: 1.3; }
+    .dosage {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+    .desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0 0 12px;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #475569;
+      padding: 0 4px;
+    }
+    .star-btn.starred { color: #fbbf24; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .set-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .set-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+    .video-btn {
+      margin-left: auto;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .video-btn.embedded {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+    .video-drawer {
+      display: none;
+      margin-top: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .video-drawer.open {
+      display: block;
+    }
+    .video-drawer video {
+      width: 100%;
+      display: block;
+      max-height: 360px;
+    }
+    .video-caption {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: #0b1120;
+    }
+    .timer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0b1120;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 30;
+    }
+    .timer-display { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timer-btns { display: flex; gap: 6px; }
+    .t-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .t-btn.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .alert-box {
+      margin-top: 20px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>Plan Ćwiczeń – Krystian</h1>
+    <span class="day-badge" id="dayBadge">Dzisiaj</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="tabs">
+    <div class="tab active" data-tab="today">Dzisiaj</div>
+    <div class="tab" data-tab="A">Część A</div>
+    <div class="tab" data-tab="B">Część B</div>
+    <div class="tab" data-tab="all">Wszystkie</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="info-box" id="scheduleInfo"></div>
+
+  <div class="filter-row">
+    <button class="star-toggle" id="onlyStarredBtn">★ Tylko wybrane (startowe)</button>
+    <button class="star-toggle" id="resetDayBtn">Resetuj dzisiaj</button>
+  </div>
+
+  <div id="exerciseList"></div>
+
+  <div class="alert-box">
+    <strong>Ważne zasady bezpieczeństwa:</strong> Przerwij ćwiczenie, jeśli pojawi się narastający ból, mrowienie, drętwienie lub zawroty głowy. Przy nowym lub narastającym osłabieniu ręki skontaktuj się pilnie z lekarzem. W razie nagłego silnego bólu głowy lub nowych objawów neurologicznych wezwij pomoc (112).
+  </div>
+</div>
+
+<div class="timer-bar">
+  <div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">Minutnik / Przerwa</div>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+  </div>
+  <div class="timer-btns">
+    <button class="t-btn" onclick="startCountdown(45)">45s</button>
+    <button class="t-btn" onclick="startCountdown(60)">60s</button>
+    <button class="t-btn" onclick="startCountdown(90)">90s</button>
+    <button class="t-btn primary" id="timerToggleBtn" onclick="toggleTimer()">Start</button>
+  </div>
+</div>
+
+<script>
+const EXERCISES = [
+  // CZĘŚĆ A
+  {
+    id: "01",
+    part: "A",
+    section: "01 / Mobilizacja łopatek",
+    title: "Pompki łopatkowe w klęku podpartym",
+    dosage: "2 × 12 powtórzeń",
+    sets: 2,
+    desc: "Ustaw dłonie pod barkami, kolana pod biodrami. Przy prostych łokciach pozwól klatce lekko opaść, a następnie odepchnij podłogę, rozsuwając łopatki.",
+    videoTitle: "4 Scapular Pushup Progressions"
+  },
+  {
+    id: "02",
+    part: "A",
+    section: "01 / Mobilizacja łopatek",
+    title: "Ślizgi przedramion po ścianie (Wall Slides)",
+    dosage: "2 × 10 powtórzeń",
+    sets: 2,
+    desc: "Oprzyj przedramiona o ścianę. Przesuwaj je w górę i w dół w wygodnym zakresie. Nie wyginaj nadmiernie dolnej części pleców.",
+    mp4Url: "https://media.physitrack.com/exercises/1c3e6f30-4ab4-4461-b3f5-153799df6a29/en/video_1280x720.mp4"
+  },
+  {
+    id: "03",
+    part: "A",
+    section: "02 / Neuromobilizacje kończyn górnych",
+    title: "Nerw pośrodkowy (Median Nerve)",
+    dosage: "1 × 6–10 płynnych powtórzeń",
+    sets: 1,
+    desc: "Wykonuj płynny ruch ślizgowy (slider), bez zatrzymywania i bez wywoływania mrowienia. Wybierz tylko nerw wskazany przez fizjoterapeutkę.",
+    videoTitle: "Median nerve slider level 1"
+  },
+  {
+    id: "04",
+    part: "A",
+    section: "02 / Neuromobilizacje kończyn górnych",
+    title: "Nerw promieniowy (Radial Nerve)",
+    dosage: "1 × 6–10 płynnych powtórzeń",
+    sets: 1,
+    desc: "Wykonuj płynny ruch ślizgowy (slider), bez zatrzymywania i bez wywoływania mrowienia.",
+    videoTitle: "Radial nerve slider level 1"
+  },
+  {
+    id: "05",
+    part: "A",
+    section: "02 / Neuromobilizacje kończyn górnych",
+    title: "Nerw łokciowy (Ulnar Nerve)",
+    dosage: "1 × 6–10 płynnych powtórzeń",
+    sets: 1,
+    desc: "Wykonuj płynny ruch ślizgowy (slider), bez zatrzymywania i bez wywoływania mrowienia.",
+    videoTitle: "Ulnar nerve slider level 1"
+  },
+  {
+    id: "06",
+    part: "A",
+    section: "03 / Rolowanie i rozluźnianie",
+    title: "Rozluźnianie mięśni podpotylicznych",
+    dosage: "60–90 sekund",
+    sets: 1,
+    desc: "Połóż się na plecach i umieść miękkie piłeczki pod podstawą czaszki, nie pod szyją. Oprzyj głowę, oddychaj spokojnie, bez mocnego nacisku.",
+    mp4Url: "https://media.physitrack.com/exercises/02b2d8ec-a6d1-45cb-9980-f37ba338163b/en/video_1280x720.mp4"
+  },
+  {
+    id: "07",
+    part: "A",
+    section: "03 / Rolowanie i rozluźnianie",
+    title: "Duoball – mięśnie przy kręgosłupie",
+    dosage: "1–2 minuty",
+    sets: 1,
+    desc: "Ustaw piłeczki po obu stronach kręgosłupa piersiowego. Przesuwaj je małymi odcinkami, najlepiej przy ścianie na początek. Nie uciskaj kręgów.",
+    videoTitle: "How to Use a Double Lacrosse Ball for Thoracic Spine Mobility (Peanut Massage Ball)"
+  },
+  {
+    id: "08",
+    part: "A",
+    section: "03 / Rolowanie i rozluźnianie",
+    title: "Rolowanie górnej i środkowej części pleców",
+    dosage: "1–2 minuty",
+    sets: 1,
+    desc: "Połóż roller w poprzek pleców. Podeprzyj głowę dłońmi i przesuwaj ciało powoli w obrębie odcinka piersiowego. Nie roluj bezpośrednio szyi ani lędźwi.",
+    videoTitle: "Foam Roller for Back Pain and Stiffness - Physical Therapist Exercises"
+  },
+  {
+    id: "09",
+    part: "A",
+    section: "04 / Mobilizacja odcinka piersiowego",
+    title: "Otwieranie książki (Open Book)",
+    dosage: "10 powtórzeń na stronę",
+    sets: 2,
+    desc: "Połóż się na boku, zegnij kolana, wyciągnij ręce do przodu. Otwórz górną rękę i obróć klatkę piersiową, utrzymując kolana razem.",
+    videoTitle: "Open book Thoracic mobility stretch: Technique video"
+  },
+  {
+    id: "10",
+    part: "A",
+    section: "04 / Mobilizacja odcinka piersiowego",
+    title: "Wyprost odcinka piersiowego na rollerze",
+    dosage: "6–8 powtórzeń na 2–3 poziomach",
+    sets: 2,
+    desc: "Podeprzyj głowę, stopy oprzyj na podłodze, biodra pozostaw na macie. Delikatnie odchyl górną część pleców nad rollerem.",
+    videoTitle: "Foam Roller Series: Thoracic extension with roller"
+  },
+
+  // CZĘŚĆ B
+  {
+    id: "11",
+    part: "B",
+    section: "05 / Wzmacnianie mięśni przedramion",
+    title: "Prostowanie nadgarstka",
+    dosage: "2 × 12 powtórzeń na rękę (opuszczanie 3s)",
+    sets: 2,
+    desc: "Oprzyj przedramię na stole, dłoń skieruj w dół. Unieś ciężarek (0,5–1 kg) samym nadgarstkiem, następnie opuszczaj go powoli przez ok. 3 sekundy.",
+    mp4Url: "https://media.physitrack.com/exercises/9907359e-4575-4ad3-ae6f-e113c5494e85/en/video_1280x720.mp4"
+  },
+  {
+    id: "12",
+    part: "B",
+    section: "05 / Wzmacnianie mięśni przedramion",
+    title: "Zginanie nadgarstka",
+    dosage: "2 × 12 powtórzeń na rękę",
+    sets: 2,
+    desc: "Oprzyj przedramię na stole, dłoń skieruj w górę. Unieś ciężarek zginając nadgarstek, powoli wróć. Nie odrywaj przedramienia od podłoża.",
+    mp4Url: "https://media.physitrack.com/exercises/35ddd53e-d5b9-451d-926f-1bf5c1e38cb1/en/video_1280x720.mp4"
+  },
+  {
+    id: "13",
+    part: "B",
+    section: "05 / Wzmacnianie mięśni przedramion",
+    title: "Obracanie przedramienia (pronacja i supinacja)",
+    dosage: "2 × 10 powtórzeń na rękę",
+    sets: 2,
+    desc: "Oprzyj przedramię, łokieć zegnij do ok. 90°. Trzymaj lekki młotek blisko główki i powoli obracaj dłoń ku górze i ku dołowi.",
+    videoTitle: "Hammer Twists"
+  },
+  {
+    id: "14",
+    part: "B",
+    section: "05 / Wzmacnianie mięśni przedramion",
+    title: "Ściskanie miękkiej piłeczki",
+    dosage: "2 × 10 powtórzeń (po 3–5 sek.)",
+    sets: 2,
+    desc: "Trzymaj nadgarstek w neutralnym ustawieniu. Ściskaj piłkę umiarkowanie, bez maksymalnego wysiłku. Rozluźnij dłoń po każdym powtórzeniu.",
+    videoTitle: "Towel Ball Hand Squeezes"
+  },
+  {
+    id: "15",
+    part: "B",
+    section: "06 / Stabilizacja kończyn górnych",
+    title: "Krążenia piłką po ścianie",
+    dosage: "2 × 20–30 sekund na rękę",
+    sets: 2,
+    desc: "Oprzyj dłoń na piłce na wysokości barku. Lekko naciskaj piłkę i zataczaj małe kółka. Nie blokuj łokcia w przeproście.",
+    videoTitle: "Ball to Wall Circles Shoulder Stability"
+  },
+  {
+    id: "16",
+    part: "B",
+    section: "06 / Stabilizacja kończyn górnych",
+    title: "Przenoszenie ciężaru w klęku podpartym",
+    dosage: "2 × 30 sekund",
+    sets: 2,
+    desc: "Ustaw dłonie pod barkami i powoli przenoś ciężar do przodu, do tyłu oraz na boki. Nie zapadaj się w barkach i nie blokuj łokci.",
+    videoTitle: "Quadraped Shifts"
+  },
+  {
+    id: "17",
+    part: "B",
+    section: "06 / Stabilizacja kończyn górnych",
+    title: "Pompki przy ścianie",
+    dosage: "2 × 10 powtórzeń",
+    sets: 2,
+    desc: "Oprzyj dłonie o ścianę na wysokości barków. Zegnij łokcie, zbliżając klatkę do ściany, następnie spokojnie się odepchnij.",
+    videoTitle: "Wall Push-Ups for Beginners Easy Chest Workout #Shorts"
+  }
+];
+
+const DAYS_PL = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
+const todayIdx = new Date().getDay();
+const isPartBDay = [1, 3, 5].includes(todayIdx); // Pon, Śr, Pt -> A + B
+const todayKey = new Date().toISOString().slice(0, 10);
+
+let activeTab = "today";
+let onlyStarred = false;
+let openVideos = {};
+let completedSets = JSON.parse(localStorage.getItem("rehab_sets_" + todayKey) || "{}");
+let starredIds = JSON.parse(localStorage.getItem("rehab_starred") || '["01","02","03","06","09","11","13","15"]');
+
+document.getElementById("dayBadge").textContent = `${DAYS_PL[todayIdx]} • ${isPartBDay ? "Plan A + B" : "Plan A"}`;
+
+function saveState() {
+  localStorage.setItem("rehab_sets_" + todayKey, JSON.stringify(completedSets));
+  localStorage.setItem("rehab_starred", JSON.stringify(starredIds));
+}
+
+function getFilteredExercises() {
+  return EXERCISES.filter(ex => {
+    if (onlyStarred && !starredIds.includes(ex.id)) return false;
+    if (activeTab === "A") return ex.part === "A";
+    if (activeTab === "B") return ex.part === "B";
+    if (activeTab === "today") return isPartBDay ? true : ex.part === "A";
+    return true;
+  });
+}
+
+function toggleVideoDrawer(id) {
+  openVideos[id] = !openVideos[id];
+  const drawer = document.getElementById("drawer-" + id);
+  const videoEl = document.getElementById("vid-" + id);
+  const btnEl = document.getElementById("vbtn-" + id);
+
+  if (openVideos[id]) {
+    drawer.classList.add("open");
+    btnEl.textContent = "▲ Ukryj wideo";
+    if (videoEl) videoEl.play().catch(() => {});
+  } else {
+    drawer.classList.remove("open");
+    btnEl.textContent = "▶ Wideo (wbudowane)";
+    if (videoEl) videoEl.pause();
+  }
+}
+
+function render() {
+  const infoBox = document.getElementById("scheduleInfo");
+  if (activeTab === "today") {
+    infoBox.innerHTML = isPartBDay
+      ? `<strong>Dzisiaj (${DAYS_PL[todayIdx]}): Część A + B.</strong> Wykonaj mobilizację i rozluźnianie (A) oraz wzmacnianie i stabilizację (B). Przerwy między seriami w części B: 45–60 s.`
+      : `<strong>Dzisiaj (${DAYS_PL[todayIdx]}): Tylko Część A.</strong> Spokojne tempo – mobilizacja łopatek, neuromobilizacja wybranego nerwu oraz rolowanie. Dzień regeneracji przedramion.`;
+  } else if (activeTab === "A") {
+    infoBox.innerHTML = `<strong>Część A (Codziennie):</strong> Sprzęt: mata, roller, duoball lub dwie piłeczki w skarpecie. Pamiętaj: bez mrowienia przy nerwach.`;
+  } else if (activeTab === "B") {
+    infoBox.innerHTML = `<strong>Część B (Pon / Śr / Pt):</strong> Obciążenie 0,5–1 kg (lub mała butelka wody). Odpoczywaj 45–60 s między seriami.`;
+  } else {
+    infoBox.innerHTML = `<strong>Pełny zestaw (17 ćwiczeń):</strong> Na pierwszy tydzień wybierz z fizjoterapeutką ok. 8 ćwiczeń (oznacz je gwiazdką ★).`;
+  }
+
+  const list = getFilteredExercises();
+  const container = document.getElementById("exerciseList");
+  container.innerHTML = "";
+
+  let currentSection = "";
+  let totalSets = 0;
+  let doneSets = 0;
+
+  list.forEach(ex => {
+    totalSets += ex.sets;
+    const doneForEx = completedSets[ex.id] || 0;
+    doneSets += Math.min(doneForEx, ex.sets);
+
+    if (ex.section !== currentSection) {
+      currentSection = ex.section;
+      const h = document.createElement("div");
+      h.className = "section-title" + (ex.part === "B" ? " part-b" : "");
+      h.textContent = currentSection;
+      container.appendChild(h);
+    }
+
+    const isDone = doneForEx >= ex.sets;
+    const isStarred = starredIds.includes(ex.id);
+    const isDrawerOpen = !!openVideos[ex.id];
+
+    let setsHtml = "";
+    for (let s = 1; s <= ex.sets; s++) {
+      const checked = doneForEx >= s;
+      setsHtml += `<button class="set-btn ${checked ? "checked" : ""}" onclick="toggleSet('${ex.id}', ${s})">${checked ? "✓" : "○"} Seria ${s}</button>`;
+    }
+
+    let videoActionHtml = "";
+    let videoDrawerHtml = "";
+
+    if (ex.mp4Url) {
+      videoActionHtml = `<button id="vbtn-${ex.id}" class="video-btn embedded" onclick="toggleVideoDrawer('${ex.id}')">${isDrawerOpen ? "▲ Ukryj wideo" : "▶ Wideo (wbudowane)"}</button>`;
+      videoDrawerHtml = `
+        <div id="drawer-${ex.id}" class="video-drawer ${isDrawerOpen ? "open" : ""}">
+          <video id="vid-${ex.id}" controls playsinline preload="metadata" loop>
+            <source src="${ex.mp4Url}" type="video/mp4">
+            Twoja przeglądarka nie obsługuje wideo HTML5.
+          </video>
+          <div class="video-caption">Instruktaż Physitrack • Odtwarzacz wbudowany</div>
+        </div>
+      `;
+    } else {
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.videoTitle)}`;
+      videoActionHtml = `<a class="video-btn" href="${ytUrl}" target="_blank" rel="noopener" title="${ex.videoTitle}">▶ YouTube</a>`;
+    }
+
+    const card = document.createElement("div");
+    card.className = "card" + (isDone ? " completed" : "");
+    card.innerHTML = `
+      <div class="card-header">
+        <div>
+          <div class="ex-title"><span class="num-badge ${ex.part === 'B' ? 'part-b-badge' : ''}">${ex.id} • ${ex.part}</span>${ex.title}</div>
+          <div class="dosage">${ex.dosage}</div>
+        </div>
+        <button class="star-btn ${isStarred ? "starred" : ""}" onclick="toggleStar('${ex.id}')" title="Wybierz do zestawu startowego">★</button>
+      </div>
+      <p class="desc">${ex.desc}</p>
+      <div class="actions">
+        ${setsHtml}
+        ${videoActionHtml}
+      </div>
+      ${videoDrawerHtml}
+    `;
+    container.appendChild(card);
+  });
+
+  const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+function toggleSet(id, setNum) {
+  const current = completedSets[id] || 0;
+  completedSets[id] = (current === setNum) ? setNum - 1 : setNum;
+  saveState();
+  render();
+}
+
+function toggleStar(id) {
+  if (starredIds.includes(id)) {
+    starredIds = starredIds.filter(x => x !== id);
+  } else {
+    starredIds.push(id);
+  }
+  saveState();
+  render();
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeTab = tab.dataset.tab;
+    render();
+  });
+});
+
+document.getElementById("onlyStarredBtn").addEventListener("click", (e) => {
+  onlyStarred = !onlyStarred;
+  e.target.classList.toggle("active", onlyStarred);
+  render();
+});
+
+document.getElementById("resetDayBtn").addEventListener("click", () => {
+  completedSets = {};
+  saveState();
+  render();
+});
+
+// TIMER
+let timerSeconds = 0;
+let timerInterval = null;
+let isCountdown = false;
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function updateTimerUI() {
+  document.getElementById("timerDisplay").textContent = formatTime(timerSeconds);
+  document.getElementById("timerToggleBtn").textContent = timerInterval ? "Pauza" : "Start";
+}
+
+function startCountdown(sec) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  isCountdown = true;
+  timerSeconds = sec;
+  updateTimerUI();
+  toggleTimer();
+}
+
+function toggleTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    updateTimerUI();
+    return;
+  }
+  timerInterval = setInterval(() => {
+    if (isCountdown) {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+      } else {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isCountdown = false;
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+    } else {
+      timerSeconds++;
+    }
+    updateTimerUI();
+  }, 1000);
+  updateTimerUI();
+}
+
+render();
+</script>
+</body>
+</html>
